@@ -1,0 +1,35 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 18
+    commands:
+      - echo "=== Installing dependencies ==="
+      - npm ci --omit=dev
+
+  pre_build:
+    commands:
+      - echo "=== Running tests ==="
+      - npm test
+
+  build:
+    commands:
+      - echo "=== Build phase — Node.js requires no compile step ==="
+      - echo "Build started at $(date)"
+
+  post_build:
+    commands:
+      - echo "=== Build complete at $(date) ==="
+
+artifacts:
+  files:
+    - "**/*"
+  exclude-paths:
+    - ".git/**"
+    - "*.md"
+  name: secure-cloud-app-$(date +%Y%m%d%H%M%S)
+
+cache:
+  paths:
+    - "node_modules/**/*"

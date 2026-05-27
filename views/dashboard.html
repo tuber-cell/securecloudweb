@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SecureCloud — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #050A0F;
+      --surface:  #0C1520;
+      --surface2: #101E2C;
+      --border:   #1A2D40;
+      --accent:   #00C6FF;
+      --accent2:  #0072FF;
+      --text:     #E0EAF4;
+      --muted:    #5A7A96;
+      --success:  #00E5A0;
+      --warn:     #FFB800;
+      --error:    #FF4D6D;
+      --mono:     'Space Mono', monospace;
+      --sans:     'DM Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5,10,15,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 28px;
+      height: 60px;
+      gap: 16px;
+    }
+    .topbar-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .topbar-logo span {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .topbar-status {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .status-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .status-pill .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px 5px 6px;
+      font-size: 13px;
+      cursor: default;
+    }
+    .avatar {
+      width: 26px; height: 26px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff;
+    }
+
+    .btn-logout {
+      background: none; border: 1px solid var(--border);
+      border-radius: 7px; color: var(--muted);
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.08em; padding: 6px 12px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: var(--error); color: var(--error); }
+
+    /* ── Main layout ── */
+    .main { padding: 32px 28px; max-width: 1200px; margin: 0 auto; }
+
+    .page-title {
+      font-size: 22px; font-weight: 700; margin-bottom: 4px;
+    }
+    .page-sub {
+      font-size: 13.5px; color: var(--muted); margin-bottom: 28px;
+    }
+    #greeting { color: var(--accent); }
+
+    /* ── Stat cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+      animation: fadeUp 0.5s both;
+    }
+    .stat-card:hover { border-color: rgba(0,114,255,0.4); transform: translateY(-2px); }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .stat-card:hover::before { opacity: 1; }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .stat-card:nth-child(1) { animation-delay: 0.05s; }
+    .stat-card:nth-child(2) { animation-delay: 0.1s; }
+    .stat-card:nth-child(3) { animation-delay: 0.15s; }
+    .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+    .stat-icon {
+      font-size: 24px; margin-bottom: 12px;
+    }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 9.5px; letter-spacing: 0.1em;
+      color: var(--muted); text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 26px; font-weight: 700;
+      color: var(--text);
+    }
+    .stat-value.green { color: var(--success); }
+    .stat-value.blue  { color: var(--accent); }
+    .stat-value.warn  { color: var(--warn); }
+    .stat-sub {
+      font-size: 11.5px; color: var(--muted); margin-top: 4px;
+    }
+
+    /* ── Two-column bottom ── */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media(max-width:720px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      animation: fadeUp 0.5s 0.25s both;
+    }
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 10.5px; letter-spacing: 0.1em;
+      color: var(--muted); text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: var(--border);
+    }
+
+    /* Security checklist */
+    .check-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .check-item {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 13.5px;
+    }
+    .check-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+    .check-icon.on  { background: rgba(0,229,160,0.1); color: var(--success); }
+    .check-icon.off { background: rgba(255,184,0,0.1); color: var(--warn); }
+    .check-desc { color: var(--muted); font-size: 11.5px; }
+
+    /* Activity log */
+    .log-list { display: flex; flex-direction: column; gap: 10px; }
+    .log-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: 13px;
+    }
+    .log-time {
+      font-family: var(--mono); font-size: 10px;
+      color: var(--muted); min-width: 80px; padding-top: 2px;
+    }
+    .log-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      margin-top: 4px; flex-shrink: 0;
+    }
+    .log-dot.green { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .log-dot.blue  { background: var(--accent); }
+    .log-dot.warn  { background: var(--warn); }
+    .log-msg { color: var(--text); line-height: 1.4; }
+    .log-src { color: var(--muted); font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-logo">🔐 <span>SECURE</span>CLOUD</div>
+    <div class="topbar-status">
+      <div class="status-pill"><span class="dot"></span>ALL SYSTEMS OPERATIONAL</div>
+      <div class="user-chip">
+        <div class="avatar" id="avatarInitial">K</div>
+        <span id="usernameDisplay">Loading…</span>
+      </div>
+      <button class="btn-logout" id="logoutBtn">LOGOUT</button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="page-title">Security Dashboard</div>
+    <div class="page-sub">Welcome back, <span id="greeting">…</span> — last login was secure ✓</div>
+
+    <!-- Stat cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-label">Threat Level</div>
+        <div class="stat-value green">LOW</div>
+        <div class="stat-sub">GuardDuty: 0 findings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-label">Uptime</div>
+        <div class="stat-value blue" id="uptimeVal">99.5%</div>
+        <div class="stat-sub">ALB health checks passing</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🚀</div>
+        <div class="stat-label">Last Deploy</div>
+        <div class="stat-value" style="font-size:18px" id="deployTime">2m ago</div>
+        <div class="stat-sub">CodePipeline: SUCCESS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Monthly Cost</div>
+        <div class="stat-value warn">$4.20</div>
+        <div class="stat-sub">Budget alert: $10/mo</div>
+      </div>
+    </div>
+
+    <!-- Bottom panels -->
+    <div class="bottom-grid">
+      <!-- Security hardening checklist -->
+      <div class="panel">
+        <div class="panel-title">Security Hardening Status</div>
+        <ul class="check-list">
+          <li class="check-item">
+            <div class="check-icon on">✓</div>
+            <div>
+              <div>IAM Least-Privilege Roles</div>
+              <div class="check-desc">No root user for daily tasks</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <div class="check-icon on">✓</div>
+            <div>
+              <div>Security Groups: Port 443/80 only</div>
+              <div class="check-desc">SSH restricted to trusted IP</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <div class="check-icon on">✓</div>
+            <div>
+              <div>Fail2ban Active</div>
+              <div class="check-desc">SSH brute-force protection</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <div class="check-icon on">✓</div>
+            <div>
+              <div>AWS CloudTrail Enabled</div>
+              <div class="check-desc">All API calls logged</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <div class="check-icon on">✓</div>
+            <div>
+              <div>AWS GuardDuty Active</div>
+              <div class="check-desc">Threat detection running</div>
+            </div>
+          </li>
+          <li class="check-item">
+            <div class="check-icon on">✓</div>
+            <div>
+              <div>SSL/TLS via ACM</div>
+              <div class="check-desc">Auto-renewing certificate</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Activity log -->
+      <div class="panel">
+        <div class="panel-title">Recent Activity Log</div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ── Load user info ──
+    fetch('/dashboard/api/user')
+      .then(r => r.json())
+      .then(user => {
+        document.getElementById('greeting').textContent = user.name;
+        document.getElementById('usernameDisplay').textContent = user.username;
+        document.getElementById('avatarInitial').textContent = user.name[0].toUpperCase();
+      })
+      .catch(() => {});
+
+    // ── Logout ──
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/logout', { method: 'POST' });
+      window.location.href = '/login';
+    });
+
+    // ── Simulated activity log ──
+    const logs = [
+      { time: 'just now', dot: 'green', msg: 'Login successful', src: 'admin @ 103.x.x.x' },
+      { time: '4m ago',   dot: 'blue',  msg: 'CodePipeline deploy completed', src: 'GitHub → EC2' },
+      { time: '12m ago',  dot: 'green', msg: 'CloudTrail log exported', src: 'S3 bucket' },
+      { time: '1h ago',   dot: 'warn',  msg: 'Fail2ban blocked 3 IPs', src: 'SSH port 22' },
+      { time: '2h ago',   dot: 'blue',  msg: 'EC2 start (EventBridge schedule)', src: 'Lambda trigger' },
+      { time: '10h ago',  dot: 'green', msg: 'EC2 stopped (cost schedule)', src: 'Lambda trigger' },
+    ];
+
+    const logList = document.getElementById('logList');
+    logs.forEach((l, i) => {
+      const el = document.createElement('div');
+      el.className = 'log-item';
+      el.style.cssText = `animation: fadeUp 0.4s ${0.05 * i + 0.3}s both`;
+      el.innerHTML = `
+        <div class="log-time">${l.time}</div>
+        <div class="log-dot ${l.dot}"></div>
+        <div>
+          <div class="log-msg">${l.msg}</div>
+          <div class="log-src">${l.src}</div>
+        </div>`;
+      logList.appendChild(el);
+    });
+
+    // ── Live uptime counter ──
+    let uptime = 99.5;
+    setInterval(() => {
+      uptime = Math.min(99.9, uptime + (Math.random() * 0.001));
+      document.getElementById('uptimeVal').textContent = uptime.toFixed(1) + '%';
+    }, 5000);
+
+    // ── Live deploy timer ──
+    let deploySecs = 120;
+    setInterval(() => {
+      deploySecs++;
+      const m = Math.floor(deploySecs / 60);
+      const s = deploySecs % 60;
+      document.getElementById('deployTime').textContent = m > 0 ? `${m}m ${s}s ago` : `${s}s ago`;
+    }, 1000);
+  </script>
+</body>
+</html>
